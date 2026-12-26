@@ -1,0 +1,3107 @@
+<!doctype html>
+<html lang="ka">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Merrylouna — ფერიების საცხობი, გარდერობი და კურთხევა</title>
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:ital,wght@0,600;1,500&family=Noto+Serif+Georgian:wght@400;600;700&family=Noto+Sans+Georgian:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* =====================================================================
+   1. THEME TOKENS: every color of the app lives here
+   ===================================================================== */
+      :root {
+        --parchment: #fdf8ec;
+        --parchment-deep: #f3e6c6;
+        --paper: #fffdf6;
+        --ink: #3a2d28;
+        --ink-soft: #6e5c52;
+        --flora: #e892a9;
+        --flora-soft: #fbe4ea;
+        --flora-deep: #b9587a;
+        --merry: #6b9ec4;
+        --merry-soft: #e1eff7;
+        --merry-deep: #3f719a;
+        --fauna: #88b884;
+        --fauna-soft: #e6f2e5;
+        --fauna-deep: #54854f;
+        --gold: #c9a45c;
+        --gold-hi: #f2dc9f;
+        --gold-deep: #8c6b2f;
+        --white: #ffffff;
+        --shadow: rgba(90, 62, 30, 0.22);
+        --vignette: rgba(140, 100, 40, 0.2);
+        --sheen: rgba(255, 247, 214, 0.95);
+        --holo-a: rgba(242, 220, 159, 0.75);
+        --holo-b: rgba(232, 146, 169, 0.28);
+        --holo-c: rgba(107, 158, 196, 0.28);
+        --wax: #a8323c;
+        --wax-hi: #d9646c;
+        --berry-blue: #53639c;
+        --berry-red: #c94a5b;
+        --pistachio: #a9bf63;
+        --sponge: #efcb8b;
+        --sponge-deep: #c99a55;
+        --dress-cinderella: #a9d3ee;
+        --dress-snow: #c8505c;
+        --dress-belle: #efc457;
+        --dress-maleficent: #5b4572;
+
+        --font-logo: "Cinzel Decorative", "Playfair Display", serif;
+        --font-head: "Noto Serif Georgian", "Playfair Display", serif;
+        --font-body: "Noto Sans Georgian", system-ui, sans-serif;
+
+        --mx: -999px;
+        --my: -999px; /* wand position (flashlight glint) */
+        --cake-seat: 27%; /* raise/lower cake on the stand */
+      }
+
+      /* THEME HOOK: Maleficent Mode (phase 2).
+   Override the tokens above, set <html data-theme="maleficent">,
+   then call refreshTheme() in the script.
+:root[data-theme="maleficent"] { }
+*/
+
+      /* =====================================================================
+   2. BASE
+   ===================================================================== */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: var(--font-body);
+        color: var(--ink);
+        background: var(--parchment);
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+      body::before {
+        /* paper grain + vignette */
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse at center,
+            transparent 52%,
+            var(--vignette) 130%
+          ),
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),
+          var(--parchment);
+      }
+      h1,
+      h2,
+      h3,
+      legend {
+        font-family: var(--font-head);
+        line-height: 1.3;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      :focus-visible {
+        outline: 3px solid var(--merry-deep);
+        outline-offset: 3px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+
+      #fx {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 60;
+      }
+
+      /* =====================================================================
+   3. ORNAMENT: double gold frames + wand glint
+   ===================================================================== */
+      .gilded {
+        position: relative;
+        border: 4px double var(--gold);
+        box-shadow:
+          0 0 0 5px var(--paper),
+          0 0 0 6px var(--gold),
+          0 18px 34px -18px var(--shadow);
+      }
+      .gilded::after {
+        /* soft sheen that only paints on the border ring */
+        content: "";
+        position: absolute;
+        inset: -10px;
+        border-radius: inherit;
+        pointer-events: none;
+        padding: 10px;
+        background: radial-gradient(
+          150px circle at var(--mx) var(--my),
+          var(--sheen),
+          transparent 70%
+        );
+        -webkit-mask:
+          linear-gradient(black 0 0) content-box,
+          linear-gradient(black 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+      }
+
+      /* =====================================================================
+   4. CONTROLS
+   ===================================================================== */
+      .plaque {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 46px;
+        padding: 0.55rem 1.6rem;
+        font-family: var(--font-head);
+        font-weight: 600;
+        background: linear-gradient(var(--paper), var(--parchment-deep));
+        border: 4px double var(--gold);
+        border-radius: 40px 12px 40px 12px;
+        box-shadow:
+          0 4px 0 var(--gold),
+          0 10px 18px -8px var(--shadow);
+        transition:
+          transform 0.18s,
+          box-shadow 0.18s;
+      }
+      .plaque:hover {
+        transform: translateY(-2px) rotate(-0.6deg);
+      }
+      .plaque:active {
+        transform: translateY(3px);
+        box-shadow: 0 1px 0 var(--gold);
+      }
+      .plaque.pink {
+        background: linear-gradient(var(--flora-soft), var(--flora));
+      }
+      .plaque.green {
+        background: linear-gradient(var(--fauna-soft), var(--fauna));
+      }
+      .plaque.blue {
+        background: linear-gradient(var(--merry-soft), var(--merry));
+      }
+      .plaque.quiet {
+        min-height: 40px;
+        padding: 0.3rem 1.1rem;
+        font-size: 0.9rem;
+        box-shadow: none;
+      }
+
+      #mute {
+        position: fixed;
+        z-index: 70;
+        right: max(14px, env(safe-area-inset-right));
+        bottom: max(14px, env(safe-area-inset-bottom));
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(
+          circle at 35% 30%,
+          var(--paper),
+          var(--gold-hi) 55%,
+          var(--gold)
+        );
+        border: 4px double var(--gold-deep);
+        box-shadow: 0 8px 18px -6px var(--shadow);
+      }
+      #mute svg {
+        width: 28px;
+        height: 28px;
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #mute .off {
+        display: none;
+      }
+      #mute[aria-pressed="true"] .off {
+        display: block;
+      }
+      #mute[aria-pressed="true"] .on {
+        display: none;
+      }
+
+      /* floating bookmark ribbons, shown after the hero scrolls away */
+      #ribbons {
+        position: fixed;
+        z-index: 65;
+        top: 0;
+        left: 50%;
+        display: flex;
+        gap: 6px;
+        transform: translate(-50%, -110%);
+        transition: transform 0.4s;
+        visibility: hidden;
+      }
+      #ribbons.show {
+        transform: translate(-50%, 0);
+        visibility: visible;
+      }
+      #ribbons a {
+        font-family: var(--font-head);
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--ink);
+        padding: 0.55rem 0.9rem 1rem;
+        min-width: 92px;
+        text-align: center;
+        white-space: nowrap;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+        border-top: 4px solid var(--gold);
+      }
+      #ribbons a:nth-child(1) {
+        background: var(--flora-soft);
+      }
+      #ribbons a:nth-child(2) {
+        background: var(--merry-soft);
+      }
+      #ribbons a:nth-child(3) {
+        background: var(--fauna-soft);
+      }
+      #ribbons a[aria-current="true"]:nth-child(1) {
+        background: var(--flora);
+      }
+      #ribbons a[aria-current="true"]:nth-child(2) {
+        background: var(--merry);
+      }
+      #ribbons a[aria-current="true"]:nth-child(3) {
+        background: var(--fauna);
+      }
+
+      /* =====================================================================
+   5. HERO
+   ===================================================================== */
+      .hero {
+        min-height: min(92svh, 820px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 3rem 1rem 2rem;
+      }
+      .logo {
+        font-family: var(--font-logo);
+        font-weight: 900;
+        line-height: 1.1;
+        font-size: clamp(2.6rem, 11.5vw, 8rem);
+        background: linear-gradient(
+          175deg,
+          var(--gold-deep) 18%,
+          var(--gold) 40%,
+          var(--gold-hi) 50%,
+          var(--gold) 60%,
+          var(--gold-deep) 85%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 1px 0 var(--white))
+          drop-shadow(0 3px 0 var(--gold-hi))
+          drop-shadow(0 6px 8px var(--shadow));
+        padding: 0.1em 0.05em;
+      }
+      .flourish {
+        width: min(440px, 80vw);
+        height: auto;
+        fill: none;
+        stroke: var(--gold);
+        stroke-width: 1.6;
+        margin: 0.2rem 0 1rem;
+      }
+      .tagline {
+        font-family: var(--font-head);
+        font-size: clamp(1rem, 2.5vw, 1.3rem);
+        max-width: 34ch;
+      }
+
+      .seals {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        gap: clamp(0.6rem, 5vw, 4rem);
+        margin-top: 2.4rem;
+        list-style: none;
+      }
+      .seals li:nth-child(2) {
+        margin-top: 2.4rem;
+      }
+      .seal {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        color: var(--ink);
+        width: clamp(94px, 24vw, 160px);
+      }
+      .seal .wax {
+        width: clamp(82px, 20vw, 128px);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border-radius: 48% 52% 46% 54% / 53% 47% 55% 45%;
+        border: 4px double var(--gold);
+        box-shadow:
+          inset 0 0 0 7px var(--paper),
+          0 12px 22px -10px var(--shadow);
+        transition:
+          transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1),
+          border-radius 0.35s;
+      }
+      .seal:nth-child(1) .wax {
+        transform: rotate(-4deg);
+      }
+      .seal:hover .wax,
+      .seal:focus-visible .wax {
+        transform: rotate(6deg) scale(1.07);
+        border-radius: 50%;
+      }
+      .seal svg {
+        width: 56%;
+        height: 56%;
+        fill: var(--paper);
+        stroke: var(--ink);
+        stroke-width: 2.2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .seal b {
+        font-family: var(--font-head);
+        font-size: clamp(1rem, 3.4vw, 1.35rem);
+      }
+      .seal.s1 .wax {
+        background: var(--flora);
+      }
+      .seal.s2 .wax {
+        background: var(--merry);
+      }
+      .seal.s3 .wax {
+        background: var(--fauna);
+      }
+
+      /* =====================================================================
+   6. SECTIONS
+   ===================================================================== */
+      section {
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 4.5rem 1rem;
+        scroll-margin-top: 24px;
+      }
+      section > header {
+        text-align: center;
+        margin-bottom: 2.2rem;
+      }
+      h2 {
+        font-size: clamp(1.8rem, 5vw, 2.8rem);
+      }
+      section > header p {
+        color: var(--ink-soft);
+        max-width: 52ch;
+        margin: 0.4rem auto 0;
+      }
+
+      /* ---------- cakes ---------- */
+      .bakery {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 2.2rem;
+        align-items: start;
+      }
+      @media (max-width: 880px) {
+        .bakery {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .stage {
+        border-radius: 50% 50% 22px 22px / 130px 130px 22px 22px;
+        background: radial-gradient(
+          ellipse at 50% 42%,
+          var(--paper) 30%,
+          var(--parchment-deep)
+        );
+        height: clamp(340px, 80vw, 500px);
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+      }
+      .stage.shimmer::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 3;
+        background: linear-gradient(
+            110deg,
+            transparent 30%,
+            var(--holo-a) 46%,
+            var(--holo-b) 54%,
+            var(--holo-c) 60%,
+            transparent 74%
+          )
+          0 0 / 280% 100%;
+        animation: shimmer 1s ease-out forwards;
+      }
+      @keyframes shimmer {
+        from {
+          background-position: 100% 0;
+          opacity: 1;
+        }
+        to {
+          background-position: 0 0;
+          opacity: 0;
+        }
+      }
+      .display {
+        position: relative;
+        width: min(100%, 400px);
+        aspect-ratio: 1 / 1.14;
+        max-height: 100%;
+      }
+      .stand {
+        position: absolute;
+        left: 6%;
+        bottom: 3%;
+        width: 88%;
+        height: auto;
+      }
+      .stand .g {
+        fill: var(--gold);
+        stroke: var(--gold-deep);
+        stroke-width: 1.5;
+      }
+      .stand .h {
+        fill: var(--gold-hi);
+        stroke: var(--gold-deep);
+        stroke-width: 1.5;
+      }
+      .cake-drop {
+        position: absolute;
+        left: 8%;
+        width: 84%;
+        bottom: var(--cake-seat);
+        aspect-ratio: 1;
+        transform-origin: 50% 100%;
+        z-index: 2;
+      }
+      .cake-drop img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        object-position: 50% 100%;
+        transform-origin: 50% 100%;
+      }
+
+      .asset-label {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 4;
+        font:
+          10px/1.4 ui-monospace,
+          monospace;
+        white-space: nowrap;
+        max-width: 96%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        background: var(--paper);
+        border: 1px dashed var(--gold-deep);
+        border-radius: 4px;
+        padding: 1px 6px;
+        pointer-events: none;
+      }
+      .stage > .asset-label {
+        bottom: 6px;
+      }
+
+      .choices {
+        margin-top: 1.8rem;
+        display: grid;
+        gap: 1.4rem;
+      }
+      fieldset {
+        border: 0;
+        min-width: 0;
+      }
+      legend {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin: 0 auto 0.6rem;
+        text-align: center;
+      }
+      .options {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.7rem;
+      }
+      .opt {
+        position: relative;
+      }
+      .opt input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .opt span {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.25rem;
+        text-align: center;
+        font-size: 0.82rem;
+        font-weight: 500;
+        line-height: 1.35;
+        cursor: pointer;
+        transition:
+          transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1),
+          background 0.2s;
+      }
+      .opt input:focus-visible + span {
+        outline: 3px solid var(--merry-deep);
+        outline-offset: 3px;
+      }
+      .opt span:hover {
+        transform: translateY(-4px);
+      }
+
+      /* size: eggs resting on a shelf */
+      .sizes .options {
+        align-items: flex-end;
+        border-bottom: 6px double var(--gold);
+        padding-bottom: 2px;
+      }
+      .sizes .opt {
+        flex: 1 1 0;
+        max-width: 130px;
+      }
+      .sizes .opt span {
+        padding: 0.3rem 0.1rem;
+        border-radius: 14px;
+      }
+      .egg {
+        display: block;
+        width: var(--w);
+        height: calc(var(--w) * 1.28);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        background: radial-gradient(
+          circle at 35% 28%,
+          var(--paper),
+          var(--parchment-deep) 70%,
+          var(--sponge)
+        );
+        border: 2px solid var(--gold-deep);
+      }
+      .sizes input:checked + span {
+        background: var(--gold-hi);
+      }
+      .sizes input:checked + span .egg {
+        animation: wobble 0.6s;
+        transform-origin: 50% 90%;
+      }
+      @keyframes wobble {
+        25% {
+          rotate: -14deg;
+        }
+        55% {
+          rotate: 10deg;
+        }
+        80% {
+          rotate: -4deg;
+        }
+      }
+
+      /* color: blobs of cream */
+      .colors .opt span {
+        width: 100px;
+      }
+      .blob {
+        display: block;
+        width: 66px;
+        height: 60px;
+        border-radius: 58% 42% 55% 45% / 48% 58% 42% 52%;
+        border: 3px solid var(--paper);
+        box-shadow: 0 0 0 2px var(--gold);
+        transition: border-radius 0.4s;
+      }
+      .colors input:checked + span .blob {
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 3px var(--paper),
+          0 0 0 7px var(--gold);
+        margin-bottom: 7px;
+      }
+      .colors small {
+        color: var(--ink-soft);
+        font-size: 0.72rem;
+      }
+
+      /* filling: rubber stamps */
+      .fillings .opt span {
+        width: 102px;
+        height: 102px;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--paper);
+        border: 2px dashed var(--gold-deep);
+        padding: 0.3rem;
+      }
+      .fillings .opt:nth-child(2) span {
+        rotate: 4deg;
+      }
+      .fillings .opt:nth-child(3) span {
+        rotate: -5deg;
+      }
+      .fillings svg {
+        width: 38px;
+        height: 34px;
+      }
+      .fillings input:checked + span {
+        background: var(--gold-hi);
+        border-style: solid;
+        box-shadow: inset 0 0 0 4px var(--paper);
+      }
+
+      /* notebook */
+      .notebook {
+        border-radius: 8px 26px 26px 8px;
+        background:
+          linear-gradient(
+            90deg,
+            transparent 38px,
+            var(--flora) 38px,
+            var(--flora) 39px,
+            transparent 39px
+          ),
+          var(--paper);
+        padding: 1.4rem 1.2rem 1.4rem 54px;
+        margin-top: 2rem;
+      }
+      @media (max-width: 880px) {
+        .notebook {
+          margin-top: 0;
+        }
+      }
+      .rings {
+        position: absolute;
+        left: 9px;
+        top: 18px;
+        bottom: 18px;
+        width: 18px;
+        background: radial-gradient(
+            circle,
+            var(--ink-soft) 0 4px,
+            var(--gold) 5px 7px,
+            transparent 8px
+          )
+          0 0 / 18px 40px repeat-y;
+      }
+      .notebook-art {
+        width: 120px;
+        margin: 0 auto 0.6rem;
+        position: relative;
+        aspect-ratio: 1;
+      }
+      .notebook-art img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .notebook-art .asset-label {
+        bottom: -8px;
+      }
+      .notebook h3 {
+        font-size: 1.15rem;
+        text-align: center;
+      }
+      .order-no {
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 0.85rem;
+        margin-bottom: 0.6rem;
+      }
+      .ledger {
+        list-style: none;
+        font-family: var(--font-head);
+      }
+      .ledger li,
+      .reaction {
+        background: linear-gradient(
+          transparent calc(100% - 1px),
+          var(--merry-soft) 1px
+        );
+        background-size: 100% 2.1rem;
+        line-height: 2.1rem;
+        min-height: 2.1rem;
+      }
+      .ledger li {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .ledger b {
+        font-weight: 700;
+      }
+      .reaction {
+        margin-top: 0.8rem;
+        min-height: 8.4rem;
+        font-family: var(--font-head);
+        color: var(--ink-soft);
+      }
+      .ink-fresh {
+        animation: ink 1.4s ease-out;
+      }
+      @keyframes ink {
+        0% {
+          color: var(--gold);
+          text-shadow: 0 0 8px var(--gold-hi);
+        }
+        100% {
+          color: inherit;
+          text-shadow: none;
+        }
+      }
+      .quill {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        vertical-align: middle;
+        fill: var(--gold-hi);
+        stroke: var(--ink);
+        stroke-width: 1.4;
+        transform-origin: 10% 90%;
+      }
+      .writing .quill {
+        animation: scribble 0.28s infinite alternate;
+      }
+      @keyframes scribble {
+        from {
+          transform: rotate(-9deg);
+        }
+        to {
+          transform: rotate(9deg) translateX(3px);
+        }
+      }
+      .notebook-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 1rem;
+      }
+
+      /* ---------- dresses ---------- */
+      .wardrobe {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 2.4rem 2rem;
+      }
+      .dress {
+        width: min(100%, 300px);
+        perspective: 900px;
+      }
+      .dress:nth-child(2) {
+        margin-top: 2.5rem;
+      }
+      .dress:nth-child(4) {
+        margin-top: -0.5rem;
+      }
+      .dress:nth-child(5) {
+        margin-top: 2rem;
+      }
+      @media (max-width: 660px) {
+        .dress:nth-child(n) {
+          margin-top: 0;
+        }
+      }
+      .card {
+        border-radius: 150px 150px 18px 18px;
+        padding: 1.6rem 1rem 1.2rem;
+        text-align: center;
+        background: radial-gradient(
+          ellipse at 50% 25%,
+          var(--paper),
+          var(--tint)
+        );
+        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+        transition: transform 0.5s ease-out;
+      }
+      .card.tilting {
+        transition: transform 0.08s linear;
+      }
+      .glare {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 3;
+      }
+      .glare::before {
+        content: "";
+        position: absolute;
+        inset: -40%;
+        background: linear-gradient(
+          115deg,
+          transparent 38%,
+          var(--holo-b) 44%,
+          var(--holo-a) 50%,
+          var(--holo-c) 56%,
+          transparent 62%
+        );
+        translate: var(--gx, -60%) 0;
+        opacity: 0;
+        transition:
+          opacity 0.4s,
+          translate 0.1s linear;
+      }
+      .card.tilting .glare::before {
+        opacity: 1;
+      }
+      .gown {
+        position: relative;
+        aspect-ratio: 3 / 4;
+      }
+      .gown img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      .gown .asset-label {
+        bottom: 0;
+      }
+      .card h3 {
+        font-size: 1.35rem;
+        margin-top: 0.6rem;
+      }
+      .card p {
+        font-size: 0.9rem;
+        color: var(--ink-soft);
+        min-height: 3.2em;
+      }
+      .duel-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.9rem;
+        margin-top: 0.8rem;
+      }
+      .duel-row {
+        display: flex;
+        gap: 0.8rem;
+      }
+      .swatch {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 3px solid var(--paper);
+        box-shadow: 0 0 0 2px var(--gold);
+      }
+      .swatch[aria-pressed="true"] {
+        box-shadow:
+          0 0 0 3px var(--paper),
+          0 0 0 6px var(--gold-deep);
+      }
+      .bubble {
+        position: absolute;
+        top: 22%;
+        z-index: 4;
+        padding: 0.45rem 0.9rem;
+        font-family: var(--font-head);
+        font-weight: 700;
+        background: var(--paper);
+        border: 3px solid var(--ink);
+        border-radius: 50%;
+        white-space: nowrap;
+        animation: pop 1s forwards;
+        pointer-events: none;
+      }
+      .bubble.pink {
+        left: -12px;
+        rotate: -10deg;
+        background: var(--flora-soft);
+      }
+      .bubble.blue {
+        right: -12px;
+        rotate: 10deg;
+        background: var(--merry-soft);
+      }
+      @keyframes pop {
+        0% {
+          scale: 0.3;
+          opacity: 0;
+        }
+        18% {
+          scale: 1.12;
+          opacity: 1;
+        }
+        30%,
+        80% {
+          scale: 1;
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      /* ---------- blessing ---------- */
+      .christening {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .scroll-form {
+        padding: 2rem 1.2rem;
+        background: var(--paper);
+        border-radius: 20px;
+        text-align: center;
+      }
+      .name-line {
+        display: block;
+        font-family: var(--font-head);
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+      #name {
+        display: block;
+        width: min(100%, 420px);
+        margin: 0.4rem auto 1.8rem;
+        text-align: center;
+        font-family: var(--font-head);
+        font-size: 1.4rem;
+        background: transparent;
+        border: 0;
+        border-bottom: 3px dotted var(--gold-deep);
+        padding: 0.3rem;
+      }
+      .godmothers .opt span {
+        width: 112px;
+        padding: 0.4rem;
+      }
+      .medal {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 4px double var(--gold);
+        box-shadow: 0 8px 14px -8px var(--shadow);
+        display: grid;
+        place-items: center;
+      }
+      .medal svg {
+        width: 40px;
+        height: 40px;
+        fill: var(--paper);
+        stroke: var(--ink);
+        stroke-width: 1.5;
+        stroke-linejoin: round;
+      }
+      .godmothers input:checked + span {
+        transform: translateY(-6px);
+        font-weight: 700;
+      }
+      .godmothers input:checked + span .medal {
+        box-shadow:
+          0 0 0 4px var(--paper),
+          0 0 0 7px var(--gold-deep),
+          0 0 22px 8px var(--gold-hi);
+      }
+      .error {
+        color: var(--wax);
+        min-height: 1.7em;
+        margin: 0.6rem 0;
+        font-weight: 500;
+      }
+
+      #blessing {
+        margin-top: 2.5rem;
+      }
+      .blessing-card {
+        border-radius: 16px;
+        overflow: hidden;
+        background: radial-gradient(
+          ellipse at center,
+          var(--paper),
+          var(--parchment-deep)
+        );
+      }
+      .blessing-body {
+        padding: 2.2rem 1.4rem;
+        text-align: center;
+        min-height: 340px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.9rem;
+        overflow-wrap: anywhere;
+      }
+      .blessing-body h3 {
+        font-size: clamp(1.5rem, 5vw, 2.1rem);
+      }
+      .blessing-body p {
+        font-family: var(--font-head);
+        max-width: 48ch;
+        margin: 0 auto;
+      }
+      #dust {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        z-index: 2;
+        transition: opacity 0.7s;
+      }
+      .scratch-hint {
+        text-align: center;
+        margin: 1.2rem 0 0.4rem;
+        color: var(--ink-soft);
+      }
+      .blessing-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      footer {
+        text-align: center;
+        padding: 2rem 1rem 6rem;
+        color: var(--ink-soft);
+        font-family: var(--font-head);
+      }
+
+      /* =====================================================================
+   7. WAND CURSOR (desktop) + REDUCED MOTION
+   ===================================================================== */
+      @media (hover: hover) and (pointer: fine) {
+        html,
+        body,
+        a,
+        button,
+        .opt span,
+        .opt,
+        #dust {
+          cursor: var(--wand, auto);
+        }
+        input[type="text"] {
+          cursor: text;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+        .bubble {
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <button
+      id="mute"
+      type="button"
+      aria-pressed="false"
+      aria-label="ხმის გამორთვა"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" />
+        <path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />
+        <path class="off" d="M16 9l6 6M22 9l-6 6" />
+      </svg>
+    </button>
+
+    <nav id="ribbons" aria-label="სწრაფი გადასვლა">
+      <a href="#cakes">ტორტები</a><a href="#dresses">კაბები</a
+      ><a href="#christening">მონათვლა</a>
+    </nav>
+
+    <header class="hero">
+      <h1 class="logo">Merrylouna</h1>
+      <svg class="flourish" viewBox="0 0 440 34" aria-hidden="true">
+        <path
+          d="M10 17C70 2 120 32 188 17M430 17C370 2 320 32 252 17M188 17c10-14 26-6 20 2-5 6-13 1-9-4M252 17c-10-14-26-6-20 2 5 6 13 1 9-4"
+        />
+        <path d="M220 4l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" />
+      </svg>
+      <p class="tagline">
+        სამი ფერია ცხობს, კერავს და ლოცავს. ზოგჯერ ჯადოქრობის გარეშეც კი.
+      </p>
+      <nav aria-label="მთავარი განყოფილებები">
+        <ul class="seals">
+          <li>
+            <a class="seal s1" href="#cakes">
+              <span class="wax"
+                ><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M7 41h34V28H7zM12 28V18l26-3v13" />
+                  <path d="M7 31q4 5 8.500 0t8.500 0 8.500 0 8.500 0M24 16V9" />
+                  <path d="M24 9q-4-3 1-7 3 5-1 7z" /></svg
+              ></span>
+              <b>ტორტები</b></a
+            >
+          </li>
+          <li>
+            <a class="seal s2" href="#dresses">
+              <span class="wax"
+                ><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path
+                    d="M18 5q6 7 12 0l-2 16q9 8 14 22-18 5-36 0 5-14 14-22z"
+                  />
+                  <path d="M19 21h10" /></svg
+              ></span>
+              <b>კაბები</b></a
+            >
+          </li>
+          <li>
+            <a class="seal s3" href="#christening">
+              <span class="wax"
+                ><svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path
+                    d="M31 3l3.500 9 9.500 1-7 6 2 9.500-8-5-8 5 2-9.500-7-6 9.500-1z"
+                  />
+                  <path d="M26 22L6 45" fill="none" stroke-width="4" /></svg
+              ></span>
+              <b>მონათვლა</b></a
+            >
+          </li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ================= CAKES ================= -->
+      <section id="cakes">
+        <header>
+          <h2>ტორტები</h2>
+          <p>
+            აირჩიე კვერცხები, კრემი და შიგთავსი. ფერია ყველაფერს ჩაინიშნავს, თუ
+            რვეული კრემში არ ჩაუვარდა.
+          </p>
+        </header>
+        <div class="bakery">
+          <div>
+            <div class="stage gilded" id="stage">
+              <div class="display">
+                <svg class="stand" viewBox="0 0 320 110" aria-hidden="true">
+                  <path
+                    class="g"
+                    d="M138 34h44q-6 30 6 46 14 12 34 16v8H98v-8q20-4 34-16 12-16 6-46z"
+                  />
+                  <ellipse class="h" cx="160" cy="22" rx="156" ry="17" />
+                  <path
+                    class="g"
+                    d="M4 22q4 17 156 19 152-2 156-19v7q-10 14-24 12-12 14-26 3-14 12-28 3-13 11-27 3-14 11-28 2-12 10-23 2-12 9-24 0-12 9-25-3-14 7-27-4-14 9-28-3-15 9-28-3-17 4-24-13z"
+                  />
+                  <circle class="h" cx="160" cy="62" r="8" />
+                </svg>
+                <div class="cake-drop" id="cakeDrop">
+                  <img id="cakeImg" alt="" />
+                </div>
+              </div>
+              <span class="asset-label" id="cakeLabel" hidden></span>
+            </div>
+
+            <form class="choices" id="cakeForm">
+              <fieldset class="sizes">
+                <legend>ზომა</legend>
+                <div class="options">
+                  <label class="opt"
+                    ><input type="radio" name="size" value="50" /><span
+                      ><i class="egg" style="--w: 46px"></i>50 კვერცხიანი</span
+                    ></label
+                  >
+                  <label class="opt"
+                    ><input type="radio" name="size" value="30" checked /><span
+                      ><i class="egg" style="--w: 38px"></i>30 კვერცხიანი</span
+                    ></label
+                  >
+                  <label class="opt"
+                    ><input type="radio" name="size" value="10" /><span
+                      ><i class="egg" style="--w: 30px"></i>10 კვერცხიანი</span
+                    ></label
+                  >
+                  <label class="opt"
+                    ><input type="radio" name="size" value="bento" /><span
+                      ><i class="egg" style="--w: 22px"></i>ბენტო ტორტი</span
+                    ></label
+                  >
+                </div>
+              </fieldset>
+              <fieldset class="colors">
+                <legend>კრემის ფერი</legend>
+                <div class="options">
+                  <label class="opt"
+                    ><input
+                      type="radio"
+                      name="color"
+                      value="pink"
+                      checked
+                    /><span
+                      ><i class="blob" style="background: var(--flora)"></i
+                      >ვარდისფერი<small>ფლორასი</small></span
+                    ></label
+                  >
+                  <label class="opt"
+                    ><input type="radio" name="color" value="blue" /><span
+                      ><i class="blob" style="background: var(--merry)"></i
+                      >ლურჯი<small>მერიუეზერის</small></span
+                    ></label
+                  >
+                  <label class="opt"
+                    ><input type="radio" name="color" value="green" /><span
+                      ><i class="blob" style="background: var(--fauna)"></i
+                      >მწვანე<small>ფაუნასი</small></span
+                    ></label
+                  >
+                </div>
+              </fieldset>
+              <fieldset class="fillings">
+                <legend>შიგთავსი</legend>
+                <div class="options">
+                  <label class="opt"
+                    ><input
+                      type="radio"
+                      name="filling"
+                      value="blueberry"
+                      checked
+                    /><span>
+                      <svg viewBox="0 0 40 36" aria-hidden="true">
+                        <g style="fill: var(--berry-blue); stroke: var(--ink)">
+                          <circle cx="13" cy="23" r="10" />
+                          <circle cx="28" cy="24" r="9" />
+                          <circle cx="21" cy="11" r="9" />
+                        </g></svg
+                      >მოცვი</span
+                    ></label
+                  >
+                  <label class="opt"
+                    ><input
+                      type="radio"
+                      name="filling"
+                      value="strawberry-raspberry"
+                    /><span>
+                      <svg viewBox="0 0 40 36" aria-hidden="true">
+                        <g style="fill: var(--berry-red); stroke: var(--ink)">
+                          <path d="M3 13q10-9 20 0-2 14-10 21Q5 27 3 13z" />
+                          <circle cx="29" cy="20" r="5" />
+                          <circle cx="34" cy="27" r="5" />
+                          <circle cx="25" cy="29" r="5" />
+                        </g>
+                        <path
+                          d="M8 8l5 3 5-4"
+                          style="
+                            fill: none;
+                            stroke: var(--fauna-deep);
+                            stroke-width: 3;
+                          "
+                        /></svg
+                      >მარწყვი-მალინა</span
+                    ></label
+                  >
+                  <label class="opt"
+                    ><input
+                      type="radio"
+                      name="filling"
+                      value="pistachio"
+                    /><span>
+                      <svg viewBox="0 0 40 36" aria-hidden="true">
+                        <path
+                          d="M8 30C-2 16 14 0 34 5c4 18-12 33-26 25z"
+                          style="fill: var(--sponge); stroke: var(--ink)"
+                        />
+                        <path
+                          d="M12 27C10 17 19 8 30 9c0 12-9 20-18 18z"
+                          style="fill: var(--pistachio); stroke: var(--ink)"
+                        /></svg
+                      >ფისტა</span
+                    ></label
+                  >
+                </div>
+              </fieldset>
+            </form>
+          </div>
+
+          <aside
+            class="notebook gilded"
+            id="notebook"
+            aria-label="ფერიების შეკვეთების რვეული"
+          >
+            <span class="rings" aria-hidden="true"></span>
+            <div class="notebook-art">
+              <img id="notebookImg" alt="ფერიის რვეული" />
+              <span class="asset-label" id="notebookLabel" hidden></span>
+            </div>
+            <h3>შეკვეთების რვეული</h3>
+            <p class="order-no">შეკვეთა № <span id="orderNo">1</span></p>
+            <ul class="ledger">
+              <li><b>ზომა:</b><span id="inkSize"></span></li>
+              <li><b>კრემი:</b><span id="inkColor"></span></li>
+              <li><b>შიგთავსი:</b><span id="inkFilling"></span></li>
+            </ul>
+            <p class="reaction" id="reaction" aria-hidden="true"></p>
+            <p class="sr-only" id="announce" aria-live="polite"></p>
+            <div class="notebook-foot">
+              <button type="button" class="plaque quiet" id="newOrder">
+                ახალი შეკვეთა
+              </button>
+              <svg class="quill" viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M4 29C8 17 15 6 29 3c-1 11-8 19-19 20z" />
+                <path d="M4 29L20 12" fill="none" />
+              </svg>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= DRESSES ================= -->
+      <section id="dresses">
+        <header>
+          <h2>კაბები</h2>
+          <p>
+            ხუთი კაბა ფერიების გარდერობიდან. მიიტანე ჯოხი ახლოს და ნახე, როგორ
+            ელავს.
+          </p>
+        </header>
+        <div class="wardrobe" id="wardrobe"></div>
+      </section>
+
+      <!-- ================= CHRISTENING ================= -->
+      <section id="christening">
+        <header>
+          <h2>მონათვლა</h2>
+          <p>გვითხარი სახელი, აირჩიე ნათლია ფერია და მიიღე კურთხევა.</p>
+        </header>
+        <div class="christening">
+          <form class="scroll-form gilded" id="blessForm" novalidate>
+            <label class="name-line" for="name">შენი სახელი</label>
+            <input
+              type="text"
+              id="name"
+              maxlength="28"
+              autocomplete="off"
+              placeholder="მაგ.: ნინო"
+            />
+            <fieldset class="godmothers">
+              <legend>ნათლია ფერია</legend>
+              <div class="options">
+                <label class="opt"
+                  ><input
+                    type="radio"
+                    name="fairy"
+                    value="flora"
+                    checked
+                  /><span
+                    ><i class="medal" style="background: var(--flora)"
+                      ><svg viewBox="0 0 40 40" aria-hidden="true">
+                        <path
+                          d="M20 4c8 4 7 11 4 13 8-4 14 2 12 8-4 7-10 5-13 2 3 8-2 11-3 11s-6-3-3-11c-3 3-9 5-13-2-2-6 4-12 12-8-3-2-4-9 4-13z"
+                        /></svg></i
+                    >ფლორა</span
+                  ></label
+                >
+                <label class="opt"
+                  ><input type="radio" name="fairy" value="merry" /><span
+                    ><i class="medal" style="background: var(--merry)"
+                      ><svg viewBox="0 0 40 40" aria-hidden="true">
+                        <path
+                          d="M20 3l5 11 12 2-9 8 3 13-11-7-11 7 3-13-9-8 12-2z"
+                        /></svg></i
+                    >მერიუეზერი</span
+                  ></label
+                >
+                <label class="opt"
+                  ><input type="radio" name="fairy" value="fauna" /><span
+                    ><i class="medal" style="background: var(--fauna)"
+                      ><svg viewBox="0 0 40 40" aria-hidden="true">
+                        <path d="M6 34C4 14 18 4 36 4c0 20-12 32-30 30z" />
+                        <path d="M6 34L27 13" fill="none" /></svg></i
+                    >ფაუნა</span
+                  ></label
+                >
+                <label class="opt"
+                  ><input type="radio" name="fairy" value="all" /><span
+                    ><i
+                      class="medal"
+                      style="
+                        background: conic-gradient(
+                          var(--flora) 0 33%,
+                          var(--merry) 0 66%,
+                          var(--fauna) 0
+                        );
+                      "
+                      ><svg viewBox="0 0 40 40" aria-hidden="true">
+                        <circle cx="20" cy="11" r="7" />
+                        <circle cx="11" cy="27" r="7" />
+                        <circle cx="29" cy="27" r="7" /></svg></i
+                    >სამივე ერთად</span
+                  ></label
+                >
+              </div>
+            </fieldset>
+            <p class="error" id="nameError" role="alert"></p>
+            <button type="submit" class="plaque green">კურთხევის მიღება</button>
+          </form>
+
+          <div id="blessing" hidden>
+            <div class="blessing-card gilded" id="blessCard">
+              <div class="blessing-body" id="blessBody" tabindex="-1">
+                <h3 id="blessName"></h3>
+                <p id="blessText"></p>
+                <p id="blessFrom"></p>
+              </div>
+              <canvas
+                id="dust"
+                aria-label="ოქროს მტვრის ფენა: გადაწმინდე კურთხევის სანახავად"
+              ></canvas>
+            </div>
+            <p class="scratch-hint" id="scratchHint" aria-live="polite"></p>
+            <div class="blessing-actions">
+              <button type="button" class="plaque quiet" id="revealAll">
+                ყველაფრის გახსნა
+              </button>
+              <button type="button" class="plaque pink" id="download" hidden>
+                სიგელის გადმოწერა PNG
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Merrylouna. შეცხობილია სიყვარულით და ცოტაოდენი ფქვილით ჭერზე.
+    </footer>
+
+    <script>
+      "use strict";
+      /* =====================================================================
+   ASSETS: edit filenames here, nowhere else
+   ===================================================================== */
+      const SHOW_ASSET_LABELS = true;
+      const ASSETS = {
+        dir: "images/",
+        cake(size, color, filling) {
+          return `${this.dir}cake-${size}-${color}-${filling}.png`;
+        },
+        dress(file) {
+          return `${this.dir}dress-${file}.png`;
+        },
+        get notebook() {
+          return `${this.dir}fairy-notebook.png`;
+        },
+      };
+      /* Visual size of each cake on the stand. Set all to 1 if your art is already sized. */
+      const CAKE_SCALE = { 50: 1, 30: 0.93, 10: 0.84, bento: 0.72 };
+
+      /* =====================================================================
+   HELPERS + THEME
+   ===================================================================== */
+      const $ = (s, el = document) => el.querySelector(s);
+      const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const pick = (a) => a[Math.floor(Math.random() * a.length)];
+      const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
+      const fineMQ = matchMedia("(hover: hover) and (pointer: fine)");
+      const store = {
+        get(k) {
+          try {
+            return localStorage.getItem(k);
+          } catch {
+            return null;
+          }
+        },
+        set(k, v) {
+          try {
+            localStorage.setItem(k, v);
+          } catch {
+            /* private mode */
+          }
+        },
+      };
+
+      let C = {}; // theme colors read from CSS
+      function refreshTheme() {
+        const css = getComputedStyle(document.documentElement);
+        const v = (n) => css.getPropertyValue("--" + n).trim();
+        [
+          "parchment",
+          "parchment-deep",
+          "paper",
+          "ink",
+          "ink-soft",
+          "flora",
+          "flora-soft",
+          "flora-deep",
+          "merry",
+          "merry-soft",
+          "merry-deep",
+          "fauna",
+          "fauna-soft",
+          "fauna-deep",
+          "gold",
+          "gold-hi",
+          "gold-deep",
+          "white",
+          "wax",
+          "wax-hi",
+          "berry-blue",
+          "berry-red",
+          "pistachio",
+          "sponge",
+          "sponge-deep",
+          "dress-cinderella",
+          "dress-snow",
+          "dress-belle",
+          "dress-maleficent",
+        ].forEach((n) => (C[n] = v(n)));
+        // wand cursor, tinted by the theme
+        const wand = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="M9 9L29 29" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><path d="M10 10L27 27" stroke="${C.gold}" stroke-width="1.6" stroke-linecap="round"/><path d="M7 0l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${C["gold-hi"]}" stroke="${C["gold-deep"]}"/></svg>`;
+        document.documentElement.style.setProperty(
+          "--wand",
+          `url("${svgURI(wand)}") 7 7, auto`,
+        );
+      }
+      const svgURI = (s) =>
+        "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
+      const colorOf = (k) =>
+        ({ pink: C.flora, blue: C.merry, green: C.fauna })[k];
+
+      /* =====================================================================
+   PLACEHOLDER ART (used only when a PNG is missing)
+   ===================================================================== */
+      function cakeSVG(size, color, filling) {
+        const main = colorOf(color),
+          soft =
+            C[
+              { pink: "flora-soft", blue: "merry-soft", green: "fauna-soft" }[
+                color
+              ]
+            ];
+        const fill = {
+          blueberry: C["berry-blue"],
+          "strawberry-raspberry": C["berry-red"],
+          pistachio: C.pistachio,
+        }[filling];
+        const widths = {
+          50: [250, 205, 160, 112],
+          30: [250, 190, 128],
+          10: [230, 160],
+          bento: [200],
+        }[size];
+        const h =
+          size === "bento" ? 100 : size === "10" ? 82 : size === "30" ? 70 : 59;
+        let y = 372,
+          x = 200,
+          out = "";
+        widths.forEach((w, i) => {
+          const l = x - w / 2,
+            top = y - h;
+          let drip = `M${l} ${top}h${w}v18`;
+          const n = 6,
+            step = w / n;
+          for (let k = 0; k < n; k++)
+            drip += `q${-step / 2} ${k % 2 ? 34 : 14} ${-step} 0`;
+          out += `<g transform="rotate(${i % 2 ? 4 : -2} ${x} ${y})">
+      <rect x="${l}" y="${top}" width="${w}" height="${h}" rx="12" fill="${main}" stroke="${C.ink}" stroke-width="3"/>
+      <path d="M${l + 4} ${top + h * 0.66}q${w / 4} 8 ${w / 2} 0t${w / 2 - 8} 0" fill="none" stroke="${fill}" stroke-width="9" stroke-linecap="round"/>
+      <path d="${drip}z" fill="${soft}" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/></g>`;
+          y = top + 3;
+          x += i % 2 ? -7 : 11;
+        });
+        const top = y;
+        for (let k = -1; k <= 1; k++)
+          out += `<circle cx="${x + k * 24}" cy="${top - 9 - (k ? 0 : 8)}" r="12" fill="${fill}" stroke="${C.ink}" stroke-width="3"/>`;
+        out += `<path d="M${x + 6} ${top - 26}l10-34" stroke="${C.gold}" stroke-width="7" stroke-linecap="round"/><path d="M${x + 17} ${top - 63}q-10-10 5-24 9 18-5 24z" fill="${C["gold-hi"]}" stroke="${C["gold-deep"]}" stroke-width="2"/>`;
+        return svgURI(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><g transform="translate(200 374) rotate(-7) skewX(-3) translate(-200 -374)">${out}</g></svg>`,
+        );
+      }
+
+      /* A generic storybook gown, tinted per card */
+      function dressSVG(fill) {
+        return svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400">
+  <path d="M150 20q14 0 8 14l-8 8v18M112 78l38-18 38 18" fill="none" stroke="${C["gold-deep"]}" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="${C.ink}" stroke-width="3" stroke-linejoin="round">
+  <path d="M112 80q38 34 76 0l-14 98h-48z" fill="${fill}"/>
+  <path d="M126 176h48q70 70 100 190-62 26-124 12-62 14-124-12 30-120 100-190z" fill="${fill}"/>
+  <ellipse cx="106" cy="94" rx="24" ry="19" fill="${fill}"/><ellipse cx="194" cy="94" rx="24" ry="19" fill="${fill}"/></g>
+  <path d="M135 190q-20 90-55 170M165 190q20 90 55 170M150 190v182" fill="none" stroke="${C.white}" stroke-width="3" opacity=".6"/>
+  <path d="M124 176q26 14 52 0" fill="none" stroke="${C.gold}" stroke-width="8"/>
+  <path d="M40 350q28 22 55 8 28 22 55 8 28 18 55-8 28 16 55-8" fill="none" stroke="${C["gold-hi"]}" stroke-width="6"/></svg>`);
+      }
+      function notebookSVG() {
+        return svgURI(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <path d="M8 34q30-12 52 4 22-16 52-4v66q-30-10-52 4-22-14-52-4z" fill="${C.paper}" stroke="${C["gold-deep"]}" stroke-width="3"/>
+  <path d="M60 38v66M18 50q18-5 32 2M18 64q18-5 32 2M18 78q18-5 32 2M70 52q14-7 32-2M70 66q14-7 32-2" fill="none" stroke="${C.merry}" stroke-width="2"/>
+  <path d="M70 84C78 52 92 22 114 8c2 28-14 54-36 62z" fill="${C.flora}" stroke="${C.ink}" stroke-width="2"/><path d="M68 90l30-52" stroke="${C.ink}" stroke-width="2"/></svg>`);
+      }
+
+      /* Show the real PNG if it exists, otherwise the placeholder + filename label */
+      const missing = new Set();
+      function setAsset(img, path, placeholder, label) {
+        const fallback = () => {
+          img.onerror = img.onload = null;
+          missing.add(path);
+          img.src = placeholder();
+          if (label) {
+            label.textContent = path;
+            label.hidden = !SHOW_ASSET_LABELS;
+          }
+        };
+        img.dataset.path = path;
+        if (missing.has(path)) return fallback();
+        img.onerror = fallback;
+        img.onload = () => {
+          if (label) label.hidden = true;
+        };
+        img.src = path;
+      }
+
+      /* =====================================================================
+   SOUND (pure Web Audio)
+   ===================================================================== */
+      const Sound = (() => {
+        let ctx,
+          master,
+          noiseBuf,
+          greeted = false,
+          lastChime = 0;
+        let muted = store.get("merrylouna-muted") === "1";
+        function unlock() {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC || muted) return;
+          if (!ctx) {
+            ctx = new AC();
+            master = ctx.createGain();
+            master.gain.value = 0.5;
+            master.connect(ctx.destination);
+            noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+            const d = noiseBuf.getChannelData(0);
+            for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          }
+          if (ctx.state === "suspended") ctx.resume().catch(() => {});
+          if (!greeted) {
+            greeted = true;
+            harp();
+          }
+        }
+        const ready = () => ctx && !muted && !document.hidden;
+        function tone(freq, at, dur, vol, type = "sine", slide) {
+          const o = ctx.createOscillator(),
+            g = ctx.createGain(),
+            t = ctx.currentTime + at;
+          o.type = type;
+          o.frequency.setValueAtTime(freq, t);
+          if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g).connect(master);
+          o.start(t);
+          o.stop(t + dur + 0.05);
+        }
+        function noise(at, dur, vol, from, to) {
+          const s = ctx.createBufferSource(),
+            f = ctx.createBiquadFilter(),
+            g = ctx.createGain(),
+            t = ctx.currentTime + at;
+          s.buffer = noiseBuf;
+          f.type = "bandpass";
+          f.Q.value = 1.4;
+          f.frequency.setValueAtTime(from, t);
+          f.frequency.exponentialRampToValueAtTime(to, t + dur);
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          s.connect(f).connect(g).connect(master);
+          s.start(t, Math.random() * 0.5, dur);
+        }
+        function harp() {
+          if (!ready()) return;
+          [392, 493.9, 587.3, 784, 987.8, 1174.7].forEach((f, i) =>
+            tone(f, i * 0.075, 1.3, 0.12, "triangle"),
+          );
+        }
+        return {
+          unlock,
+          harp,
+          chime() {
+            if (!ready() || performance.now() - lastChime < 110) return;
+            lastChime = performance.now();
+            const f = pick([1318.5, 1568, 1760, 2093]);
+            tone(f, 0, 0.5, 0.05);
+            tone(f * 1.5, 0.05, 0.4, 0.025);
+          },
+          beam() {
+            if (ready()) {
+              tone(300, 0, 0.42, 0.06, "sawtooth", 1100);
+              tone(1500, 0, 0.42, 0.04, "sine", 600);
+            }
+          },
+          poof() {
+            if (!ready()) return;
+            noise(0, 0.45, 0.25, 3000, 300);
+            [1046, 1397, 1865, 2489, 3136].forEach((f, i) =>
+              tone(f, 0.03 + i * 0.04, 0.35, 0.045),
+            );
+          },
+          scratch() {
+            if (ready())
+              noise(
+                0,
+                rand(0.05, 0.09),
+                0.09,
+                rand(2500, 5000),
+                rand(1800, 3500),
+              );
+          },
+          get muted() {
+            return muted;
+          },
+          toggle() {
+            muted = !muted;
+            store.set("merrylouna-muted", muted ? "1" : "0");
+            if (master) master.gain.value = muted ? 0 : 0.5;
+            if (!muted) {
+              unlock();
+              this.chime();
+            }
+            return muted;
+          },
+        };
+      })();
+
+      /* =====================================================================
+   EFFECTS CANVAS: sparkles, dust, beams, fairy orbs
+   ===================================================================== */
+      const FX = (() => {
+        const cv = $("#fx"),
+          g = cv.getContext("2d");
+        const MAX = 320;
+        let parts = [],
+          beams = [],
+          W = 0,
+          H = 0,
+          last = 0;
+        const pointer = {
+          x: -100,
+          y: -100,
+          seen: false,
+          touch: false,
+          until: 0,
+        };
+        let orbit = null;
+        const orbs = [0, 1, 2].map((i) => ({
+          x: -100,
+          y: -100,
+          vx: 0,
+          vy: 0,
+          i,
+        }));
+
+        function resize() {
+          const dpr = Math.min(devicePixelRatio || 1, 2);
+          W = innerWidth;
+          H = innerHeight;
+          cv.width = W * dpr;
+          cv.height = H * dpr;
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function add(p) {
+          if (parts.length >= MAX) parts.shift();
+          parts.push(p);
+        }
+        const palette = () => [C.gold, C.flora, C.merry, C.fauna, C["gold-hi"]];
+        function sparkle(x, y, color, speed = 1, size = rand(2, 5)) {
+          if (reduceMQ.matches) return;
+          add({
+            x,
+            y,
+            vx: rand(-1, 1) * speed,
+            vy: rand(-1, 1) * speed,
+            life: 1,
+            decay: rand(0.018, 0.035),
+            r: size,
+            color: color || pick(palette()),
+            star: true,
+          });
+        }
+        function burst(x, y, colors, n = 36, speed = 5) {
+          for (let i = 0; i < n; i++)
+            sparkle(x, y, colors ? pick(colors) : null, speed, rand(2, 7));
+        }
+        function puff(x, y, width) {
+          if (reduceMQ.matches) return;
+          for (let i = 0; i < 26; i++) {
+            const side = i % 2 ? 1 : -1;
+            add({
+              x: x + side * rand(width * 0.2, width * 0.5),
+              y: y + rand(-6, 4),
+              vx: side * rand(0.4, 2.4),
+              vy: rand(-0.9, 0.1),
+              life: 0.8,
+              decay: rand(0.015, 0.03),
+              r: rand(4, 11),
+              color: pick([C.white, C.paper, C["parchment-deep"]]),
+            });
+          }
+        }
+        /* two curved beams from the screen edges that collide on the target */
+        function duel(el, colorA, colorB, onHit) {
+          if (reduceMQ.matches) {
+            onHit();
+            return;
+          }
+          Sound.beam();
+          const now = performance.now();
+          [
+            [-20, colorA, -1],
+            [W + 20, colorB, 1],
+          ].forEach(([sx, color, s], i) =>
+            beams.push({
+              sx,
+              color,
+              s,
+              el,
+              start: now,
+              dur: 420,
+              onHit: i ? null : onHit,
+              colors: [colorA, colorB, C["gold-hi"]],
+            }),
+          );
+        }
+        const center = (el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2, r };
+        };
+        const bez = (a, b, c, t) =>
+          (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
+
+        function star(x, y, r) {
+          g.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const a = (i * Math.PI) / 4,
+              d = i % 2 ? r * 0.32 : r;
+            g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d);
+          }
+          g.closePath();
+          g.fill();
+        }
+
+        function frame(t) {
+          requestAnimationFrame(frame);
+          if (t - last < 15) return; // throttle to ~60fps
+          const dt = Math.min((t - last) / 16.67, 2.5);
+          last = t;
+          g.clearRect(0, 0, W, H);
+
+          beams = beams.filter((b) => {
+            const p = Math.min((t - b.start) / b.dur, 1),
+              e = p * p * (3 - 2 * p);
+            const c = center(b.el);
+            const sy = c.y - 30,
+              cx = (b.sx + c.x) / 2,
+              cy = c.y + b.s * 190;
+            g.lineCap = "round";
+            g.strokeStyle = b.color;
+            [
+              [16, 0.18],
+              [7, 0.5],
+              [2.5, 1],
+            ].forEach(([w, a], layer) => {
+              g.globalAlpha = a;
+              g.lineWidth = w;
+              g.strokeStyle = layer === 2 ? C.white : b.color;
+              g.beginPath();
+              for (let i = 0; i <= 18; i++) {
+                const u =
+                  Math.max(0, e - 0.5) + ((e - Math.max(0, e - 0.5)) * i) / 18;
+                g.lineTo(bez(b.sx, cx, c.x, u), bez(sy, cy, c.y, u));
+              }
+              g.stroke();
+            });
+            g.globalAlpha = 1;
+            sparkle(bez(b.sx, cx, c.x, e), bez(sy, cy, c.y, e), b.color, 1.5);
+            if (p < 1) return true;
+            if (b.onHit) {
+              burst(c.x, c.y, b.colors, 60, 6);
+              Sound.poof();
+              b.onHit();
+            }
+            return false;
+          });
+
+          parts = parts.filter((p) => {
+            p.life -= p.decay * dt;
+            if (p.life <= 0) return false;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vx *= 0.96;
+            p.vy = p.vy * 0.96 + (p.star ? 0.03 : -0.01);
+            g.globalAlpha = Math.min(p.life, 1) * (p.star ? 1 : 0.75);
+            g.fillStyle = p.color;
+            if (p.star) star(p.x, p.y, p.r * (0.5 + p.life / 2));
+            else {
+              g.beginPath();
+              g.arc(p.x, p.y, p.r * (1.6 - p.life / 2), 0, 7);
+              g.fill();
+            }
+            return true;
+          });
+
+          // three fairy orbs on damped springs
+          const orbiting = orbit && t < orbit.until;
+          const visible =
+            !reduceMQ.matches &&
+            pointer.seen &&
+            (!pointer.touch || t < pointer.until);
+          if (visible) {
+            const colors = [C.flora, C.merry, C.fauna];
+            orbs.forEach((o) => {
+              const ph = t / 520 + o.i * 2.094;
+              let tx, ty;
+              if (orbiting) {
+                const a = t / 120 + o.i * 2.094;
+                tx = orbit.x + Math.cos(a) * orbit.rx;
+                ty = orbit.y + Math.sin(a) * orbit.ry;
+              } else {
+                tx = pointer.x + 26 + Math.cos(ph) * 24;
+                ty = pointer.y + 26 + Math.sin(ph * 1.3) * 18;
+              }
+              const k = orbiting ? 0.09 : 0.022 - o.i * 0.004;
+              o.vx =
+                (o.vx + (tx - o.x) * k * dt) *
+                Math.pow(orbiting ? 0.78 : 0.86, dt);
+              o.vy =
+                (o.vy + (ty - o.y) * k * dt) *
+                Math.pow(orbiting ? 0.78 : 0.86, dt);
+              o.x += o.vx * dt;
+              o.y += o.vy * dt;
+              g.fillStyle = colors[o.i];
+              [
+                [15, 0.14],
+                [9, 0.3],
+                [4.5, 0.95],
+              ].forEach(([r, a]) => {
+                g.globalAlpha = a;
+                g.beginPath();
+                g.arc(o.x, o.y, r, 0, 7);
+                g.fill();
+              });
+              g.globalAlpha = 0.9;
+              g.fillStyle = C.white;
+              g.beginPath();
+              g.arc(o.x - 1, o.y - 1, 1.8, 0, 7);
+              g.fill();
+              if (Math.random() < 0.05)
+                sparkle(o.x, o.y, colors[o.i], 0.5, 2.5);
+            });
+          }
+          // ambient floating sparkles
+          if (Math.random() < 0.025)
+            sparkle(rand(0, W), rand(0, H), C.gold, 0.25, rand(1.5, 3.5));
+          g.globalAlpha = 1;
+        }
+
+        return {
+          start() {
+            resize();
+            addEventListener("resize", resize);
+            requestAnimationFrame(frame);
+          },
+          sparkle,
+          burst,
+          puff,
+          duel,
+          center,
+          move(x, y, touch) {
+            if (!pointer.seen)
+              orbs.forEach((o) => {
+                o.x = x;
+                o.y = y;
+              });
+            Object.assign(pointer, { x, y, seen: true, touch });
+            if (touch) pointer.until = performance.now() + 1400;
+          },
+          orbitAround(el) {
+            const c = center(el);
+            orbit = {
+              x: c.x,
+              y: c.y,
+              rx: Math.min(c.r.width / 2 + 16, 150),
+              ry: Math.min(c.r.height / 2 + 16, 110),
+              until: performance.now() + 900,
+            };
+          },
+        };
+      })();
+
+      /* =====================================================================
+   POINTER: trail, glint, chimes, orbit
+   ===================================================================== */
+      function initPointer() {
+        const root = document.documentElement;
+        let px = -999,
+          py = -999,
+          queued = false,
+          lastTrail = 0;
+        function glint() {
+          queued = false;
+          root.style.setProperty("--mx", px + "px");
+          root.style.setProperty("--my", py + "px");
+          $$(".gilded").forEach((el) => {
+            const r = el.getBoundingClientRect();
+            if (r.bottom < -40 || r.top > innerHeight + 40) return;
+            // local coordinates, offset by the 10px the sheen layer extends outward
+            el.style.setProperty("--mx", px - r.left + 6 + "px");
+            el.style.setProperty("--my", py - r.top + 6 + "px");
+          });
+        }
+        const queue = () => {
+          if (!queued) {
+            queued = true;
+            requestAnimationFrame(glint);
+          }
+        };
+        addEventListener(
+          "pointermove",
+          (e) => {
+            px = e.clientX;
+            py = e.clientY;
+            queue();
+            const touch = e.pointerType === "touch";
+            FX.move(px, py, touch);
+            if (!touch && performance.now() - lastTrail > 35) {
+              lastTrail = performance.now();
+              FX.sparkle(px, py, null, 0.7);
+            }
+          },
+          { passive: true },
+        );
+        addEventListener("scroll", queue, { passive: true });
+        addEventListener(
+          "pointerdown",
+          (e) => {
+            Sound.unlock();
+            const touch = e.pointerType === "touch";
+            FX.move(e.clientX, e.clientY, touch);
+            FX.burst(e.clientX, e.clientY, null, touch ? 14 : 8, 3);
+          },
+          { passive: true },
+        );
+        // some browsers only allow audio after "up"/"click"
+        addEventListener("pointerup", Sound.unlock, { passive: true });
+        addEventListener("keydown", Sound.unlock);
+
+        const hot = "button, a, .opt, .card";
+        addEventListener("pointerover", (e) => {
+          const el = e.target.closest(hot);
+          if (el && !el.contains(e.relatedTarget) && e.pointerType !== "touch")
+            Sound.chime();
+        });
+        addEventListener("click", (e) => {
+          const el = e.target.closest("button, a, .opt span, .opt input");
+          if (!el) return;
+          Sound.chime();
+          FX.orbitAround(el.matches("input") ? el.nextElementSibling : el);
+        });
+
+        const mute = $("#mute");
+        const paint = () => {
+          mute.setAttribute("aria-pressed", Sound.muted);
+          mute.setAttribute(
+            "aria-label",
+            Sound.muted ? "ხმის ჩართვა" : "ხმის გამორთვა",
+          );
+          mute.title = mute.getAttribute("aria-label");
+        };
+        mute.addEventListener("click", () => {
+          Sound.toggle();
+          paint();
+        });
+        paint();
+      }
+
+      /* =====================================================================
+   CAKES + NOTEBOOK
+   ===================================================================== */
+      const SIZE_NAMES = {
+        50: "50 კვერცხიანი",
+        30: "30 კვერცხიანი",
+        10: "10 კვერცხიანი",
+        bento: "ბენტო ტორტი",
+      };
+      const COLOR_NAMES = {
+        pink: "ვარდისფერი",
+        blue: "ლურჯი",
+        green: "მწვანე",
+      };
+      const FILLING_NAMES = {
+        blueberry: "მოცვი",
+        "strawberry-raspberry": "მარწყვი-მალინა",
+        pistachio: "ფისტა",
+      };
+
+      const SAYS = {
+        size: {
+          50: "ორმოცდაათი კვერცხი?! ეს ტორტი კი არა, კოშკია! ქათმები უკვე პროტესტს აწყობენ.",
+          30: "ოცდაათი კვერცხი. ზუსტად იმდენი, რომ ყველა სტუმარი ბედნიერი წავიდეს.",
+          10: "ათი კვერცხი. პატარა ზეიმი, დიდი სიხარული.",
+          bento: "ბენტო! პაწაწინაა, მაგრამ ხასიათით.",
+        },
+        color: {
+          pink: "ფლორა: „ვარდისფერი! აი, ეს მესმის გემოვნება!“",
+          blue: "მერიუეზერი: „ლურჯი! როგორც იქნა, ვიღაცამ სწორად აირჩია.“",
+          green: "ფაუნა: „ოჰ, მწვანე! გაზაფხულივით ნაზია.“",
+        },
+        filling: {
+          blueberry:
+            "მოცვი! მერიუეზერი ტაშს უკრავს და ჩუმად ერთ მარცვალს იპარავს.",
+          "strawberry-raspberry": "მარწყვი და მალინა: ფლორას საყვარელი დუეტი.",
+          pistachio: "ფისტა! ფაუნა უკვე კოვზით ხელში ელოდება.",
+        },
+        combo: {
+          "pink/strawberry-raspberry":
+            "ვარდისფერი კრემი და მარწყვი-მალინა? ფლორა ბედნიერებისგან ფრთებს ვერ აჩერებს.",
+          "blue/blueberry":
+            "ლურჯი და მოცვი. მერიუეზერი ამბობს, რომ ეს ერთადერთი სწორი შეკვეთაა.",
+          "green/pistachio":
+            "მწვანე და ფისტა! ფაუნა: „ზუსტად ასეთი დამესიზმრა.“",
+          "blue/strawberry-raspberry":
+            "ლურჯი კრემი ვარდისფერ კენკრაზე? ფლორა წუწუნებს, მერიუეზერი ზეიმობს.",
+          "50/pink":
+            "ორმოცდაათი კვერცხი და ვარდისფერი კრემი! ამ სილამაზეს მეზობელი სამეფოდანაც დაინახავენ.",
+          "50/blue":
+            "ლურჯი გიგანტი! მერიუეზერი კიბეს ეძებს, რომ წვერამდე ავიდეს.",
+        },
+      };
+
+      const Cake = (() => {
+        const form = $("#cakeForm"),
+          drop = $("#cakeDrop"),
+          img = $("#cakeImg"),
+          stage = $("#stage");
+        const reactionEl = $("#reaction"),
+          book = $("#notebook");
+        let order = 1,
+          writeRun = 0,
+          dropRun = 0,
+          shownColor = "pink",
+          colorRun = 0;
+        const state = () => Object.fromEntries(new FormData(form));
+
+        function show(s) {
+          shownColor = s.color;
+          setAsset(
+            img,
+            ASSETS.cake(s.size, s.color, s.filling),
+            () => cakeSVG(s.size, s.color, s.filling),
+            $("#cakeLabel"),
+          );
+          img.alt = `${SIZE_NAMES[s.size]}, ${COLOR_NAMES[s.color]} კრემი, ${FILLING_NAMES[s.filling]}`;
+        }
+        /* spring drop with a lopsided wobble (never straightens the art itself) */
+        function bounce(size) {
+          const run = ++dropRun,
+            base = CAKE_SCALE[size] || 1;
+          if (reduceMQ.matches) {
+            drop.style.transform = `scale(${base})`;
+            return;
+          }
+          let y = -90,
+            v = 0,
+            t0 = performance.now(),
+            prev = t0,
+            hit = false,
+            hitAt = 0;
+          (function step(now) {
+            if (run !== dropRun) return;
+            const dt = Math.min((now - prev) / 1000, 0.033);
+            prev = now;
+            v += (-210 * y - 12 * v) * dt;
+            y += v * dt;
+            if (!hit && y >= 0) {
+              hit = true;
+              hitAt = now;
+              const r = drop.getBoundingClientRect();
+              FX.puff(r.left + r.width / 2, r.bottom, r.width * base * 0.8);
+            }
+            const since = hit ? (now - hitAt) / 1000 : 0;
+            const wob = hit
+              ? Math.sin(since * 13) * 4.5 * Math.exp(-since * 3.2)
+              : 0;
+            const squash = hit
+              ? Math.sin(since * 16) * 0.07 * Math.exp(-since * 6)
+              : 0;
+            drop.style.transform = `translateY(${y}px) rotate(${wob}deg) scale(${base * (1 + squash)}, ${base * (1 - squash)})`;
+            if (now - t0 < 1700) requestAnimationFrame(step);
+            else drop.style.transform = `scale(${base})`;
+          })(t0);
+        }
+
+        /* handwriting reveal, one queue for the whole page of the notebook */
+        async function write(entries) {
+          const run = ++writeRun;
+          book.classList.add("writing");
+          entries.forEach(([el]) => {
+            el.textContent = "";
+            el.classList.remove("ink-fresh");
+          });
+          for (const [el, text] of entries) {
+            el.classList.add("ink-fresh");
+            if (reduceMQ.matches) {
+              el.textContent = text;
+              continue;
+            }
+            let i = 0;
+            for (const ch of text) {
+              if (run !== writeRun) return;
+              el.textContent += ch;
+              if (i++ % 3 === 0 && visible) Sound.scratch();
+              await new Promise((r) => setTimeout(r, 22));
+            }
+          }
+          book.classList.remove("writing");
+        }
+        let visible = false;
+        new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(
+          book,
+        );
+
+        let current = { size: "", color: "", filling: "" },
+          comment = "";
+        function record(changed, opening) {
+          const s = state();
+          if (changed) {
+            comment =
+              SAYS.combo[`${s.color}/${s.filling}`] && changed !== "size"
+                ? SAYS.combo[`${s.color}/${s.filling}`]
+                : changed === "size" && SAYS.combo[`${s.size}/${s.color}`]
+                  ? SAYS.combo[`${s.size}/${s.color}`]
+                  : SAYS[changed][s[changed]];
+          } else comment = opening;
+          const rows = {
+            size: [$("#inkSize"), SIZE_NAMES[s.size]],
+            color: [$("#inkColor"), COLOR_NAMES[s.color]],
+            filling: [$("#inkFilling"), FILLING_NAMES[s.filling]],
+          };
+          // rewrite changed rows, and finish any row an earlier write left half done
+          const entries = Object.entries(rows)
+            .filter(
+              ([k, [el, text]]) =>
+                k === changed || current[k] !== s[k] || el.textContent !== text,
+            )
+            .map(([, v]) => v);
+          current = s;
+          entries.push([reactionEl, comment]);
+          $("#announce").textContent =
+            `${SIZE_NAMES[s.size]}, ${COLOR_NAMES[s.color]}, ${FILLING_NAMES[s.filling]}. ${comment}`;
+          write(entries);
+        }
+
+        function change(name) {
+          const s = state();
+          record(name);
+          const run = ++colorRun;
+          if (name === "color" && s.color !== shownColor) {
+            const other = colorOf(shownColor);
+            FX.duel(drop, colorOf(s.color), other, () => {
+              if (run !== colorRun) return;
+              show(state());
+              bounce(state().size);
+              stage.classList.remove("shimmer");
+              void stage.offsetWidth;
+              stage.classList.add("shimmer");
+            });
+          } else {
+            show(s);
+            bounce(s.size);
+          }
+        }
+
+        return {
+          init() {
+            setAsset(
+              $("#notebookImg"),
+              ASSETS.notebook,
+              notebookSVG,
+              $("#notebookLabel"),
+            );
+            form.addEventListener("change", (e) => change(e.target.name));
+            $("#newOrder").addEventListener("click", () => {
+              colorRun++;
+              form.reset();
+              $("#orderNo").textContent = ++order;
+              current = { size: "", color: "", filling: "" };
+              show(state());
+              bounce(state().size);
+              record(
+                null,
+                "ახალი ფურცელი! ფერიამ ბუმბული მელანში ჩააწო და გისმენს.",
+              );
+            });
+            show(state());
+            bounce(state().size);
+            record(null, "გამარჯობა, ძვირფასო! რას გამოგიცხოთ დღეს?");
+          },
+        };
+      })();
+
+      /* =====================================================================
+   DRESSES
+   ===================================================================== */
+      const DRESSES = [
+        {
+          key: "aurora",
+          name: "ავრორა",
+          file: "aurora-pink",
+          tint: "flora-soft",
+          fill: "flora",
+          text: "ვარდისფერი თუ ლურჯი? ფერიები ჯერ ვერ შეთანხმდნენ.",
+        },
+        {
+          key: "cinderella",
+          name: "კონკია",
+          file: "cinderella",
+          tint: "merry-soft",
+          fill: "dress-cinderella",
+          text: "ბრწყინვალება გარანტირებულია შუაღამემდე.",
+        },
+        {
+          key: "snow",
+          name: "ფიფქია",
+          file: "snow-white",
+          tint: "fauna-soft",
+          fill: "dress-snow",
+          text: "შვიდივე მეგობარმა მოიწონა. ერთმა ცემინებითაც კი.",
+        },
+        {
+          key: "belle",
+          name: "ბელი",
+          file: "belle",
+          tint: "gold-hi",
+          fill: "dress-belle",
+          text: "საუკეთესოა ბიბლიოთეკაში საცეკვაოდ.",
+        },
+        /* PHASE 2 HOOK: Maleficent Easter Egg trigger */
+        {
+          key: "maleficent",
+          name: "მალეფიცენტა",
+          file: "maleficent",
+          tint: "parchment-deep",
+          fill: "dress-maleficent",
+          text: "წვეულებაზე არ დაპატიჟეს, მაგრამ კაბა მაინც შეიკერა.",
+        },
+      ];
+
+      function initDresses() {
+        const wrap = $("#wardrobe");
+        DRESSES.forEach((d) => {
+          const art = document.createElement("article");
+          art.className = "dress";
+          art.dataset.dress = d.key;
+          art.innerHTML = `<div class="card gilded" style="--tint:var(--${d.tint})">
+      <div class="gown"><img alt="${d.name}: კაბა"><span class="asset-label" hidden></span></div>
+      <h3>${d.name}</h3><p>${d.text}</p><span class="glare" aria-hidden="true"></span></div>`;
+          wrap.append(art);
+          const img = $("img", art),
+            label = $(".asset-label", art),
+            card = $(".card", art);
+          const load = (file, fill) =>
+            setAsset(img, ASSETS.dress(file), () => dressSVG(C[fill]), label);
+          load(d.file, d.fill);
+
+          // holographic tilt (measured on the untransformed wrapper so it never jitters)
+          art.addEventListener("pointermove", (e) => {
+            if (reduceMQ.matches) return;
+            const r = art.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5,
+              y = (e.clientY - r.top) / r.height - 0.5;
+            card.classList.add("tilting");
+            card.style.setProperty("--ry", (x * 16).toFixed(2) + "deg");
+            card.style.setProperty("--rx", (-y * 12).toFixed(2) + "deg");
+            $(".glare", card).style.setProperty(
+              "--gx",
+              ((x + y) * 55).toFixed(1) + "%",
+            );
+          });
+          const rest = () => {
+            card.classList.remove("tilting");
+            card.style.setProperty("--rx", "0deg");
+            card.style.setProperty("--ry", "0deg");
+          };
+          art.addEventListener("pointerleave", rest);
+          art.addEventListener("pointercancel", rest);
+
+          if (d.key === "aurora") initAurora(card, img, load);
+        });
+      }
+
+      function initAurora(card, img, load) {
+        card.insertAdjacentHTML(
+          "beforeend",
+          `<div class="duel-controls">
+    <div class="duel-row" role="group" aria-label="ავრორას კაბის ფერი">
+      <button type="button" class="swatch" data-c="pink" style="background:var(--flora)" aria-label="ვარდისფერი" aria-pressed="true"></button>
+      <button type="button" class="swatch" data-c="blue" style="background:var(--merry)" aria-label="ლურჯი" aria-pressed="false"></button>
+    </div>
+    <button type="button" class="plaque quiet" id="feud" aria-pressed="false">ფერიების ჩხუბი</button></div>`,
+        );
+        const gown = $(".gown", card),
+          feud = $("#feud", card);
+        let color = "pink",
+          timer = null,
+          run = 0,
+          onScreen = true;
+        new IntersectionObserver(
+          ([e]) => (onScreen = e.isIntersecting),
+        ).observe(card);
+
+        function paint(next) {
+          load("aurora-" + next, next === "pink" ? "flora" : "merry");
+          card.style.setProperty(
+            "--tint",
+            `var(--${next === "pink" ? "flora" : "merry"}-soft)`,
+          );
+        }
+        function set(next) {
+          color = next;
+          $$(".swatch", card).forEach((b) =>
+            b.setAttribute("aria-pressed", b.dataset.c === next),
+          );
+          const mine = ++run;
+          FX.duel(gown, C.flora, C.merry, () => {
+            if (mine === run || timer) paint(next);
+          });
+        }
+        function shout(c) {
+          $$(".bubble", card).forEach((b) => b.remove());
+          const b = document.createElement("span");
+          b.className = "bubble " + c;
+          b.textContent = c === "pink" ? "ვარდისფერი!" : "ლურჯი!";
+          card.append(b);
+          setTimeout(() => b.remove(), 1000);
+        }
+        function tick() {
+          if (!onScreen || document.hidden) return; // the fairies pause when nobody watches
+          const next = color === "pink" ? "blue" : "pink";
+          shout(next);
+          set(next);
+        }
+        $$(".swatch", card).forEach((b) =>
+          b.addEventListener("click", () => {
+            if (timer) stop();
+            if (b.dataset.c !== color) set(b.dataset.c);
+          }),
+        );
+        function stop() {
+          clearInterval(timer);
+          timer = null;
+          feud.textContent = "ფერიების ჩხუბი";
+          feud.setAttribute("aria-pressed", "false");
+          paint(color);
+        }
+        feud.addEventListener("click", () => {
+          if (timer) return stop();
+          feud.textContent = "შეწყვიტეთ ჩხუბი!";
+          feud.setAttribute("aria-pressed", "true");
+          timer = setInterval(tick, 1100);
+          tick();
+        });
+      }
+
+      /* =====================================================================
+   CHRISTENING: blessing, scratch-off, certificate
+   ===================================================================== */
+      const FAIRIES = {
+        flora: {
+          name: "ფლორა",
+          colors: ["flora"],
+          texts: [
+            "გჩუქნი სილამაზის დანახვის ნიჭს: დაე, ყოველი დილა ვარდისფრად თენდებოდეს და სარკე ყოველთვის კეთილად გიღიმოდეს.",
+            "დაე, შენს გზაზე ყვავილები თავისით იშლებოდეს, ხოლო ტორტის ყველაზე ლამაზი ნაჭერი ყოველთვის შენ გერგოს.",
+            "გისურვებ ისეთ ხალისს, რომ ნაცრისფერი დღეც კი შენი შემოსვლისას ვარდისფრად შეიღებოს.",
+          ],
+        },
+        merry: {
+          name: "მერიუეზერი",
+          colors: ["merry"],
+          texts: [
+            "გჩუქნი გამბედაობას: დაე, არასოდეს შეგეშინდეს საკუთარი აზრის თქმის, განსაკუთრებით მაშინ, როცა საქმე ლურჯ ფერს ეხება.",
+            "დაე, ყველა ბოროტი შელოცვა შენთან მოსვლისას გზას ასცდეს, ხოლო დაკარგული წინდები თავისით იპოვებოდეს.",
+            "გისურვებ მახვილ გონებას, ფართო გულს და იმდენ სიცილს, რომ მეზობლებმაც კი გაიღიმონ.",
+          ],
+        },
+        fauna: {
+          name: "ფაუნა",
+          colors: ["fauna"],
+          texts: [
+            "გჩუქნი სიმშვიდეს და თბილ გულს: დაე, შენს ირგვლივ ყოველთვის ბაღი ყვაოდეს და ფისტის ნამცხვარი არასოდეს გამოილიოს.",
+            "დაე, ცხოველები გენდობოდნენ, მცენარეები გიხაროდნენ, ხოლო ჩაი ზუსტად მაშინ გრილდებოდეს, როცა დალევას დააპირებ.",
+            "გისურვებ სიკეთეს, რომელიც უკან ორმაგად გიბრუნდება, და მშვიდ ძილს ყოველ ღამე, თითისტარის გარეშე.",
+          ],
+        },
+        all: {
+          name: "სამივე ერთად",
+          colors: ["flora", "merry", "fauna"],
+          texts: [
+            "სამმაგი კურთხევა: ფლორასგან სილამაზე, მერიუეზერისგან გამბედაობა და ფაუნასგან სიკეთე. ოღონდ ფერის არჩევაში ნუ ჩაერევი!",
+            "სამივე ფერია ერთხმად გისურვებს ბედნიერებას. ეს პირველი შემთხვევაა, როცა ისინი რამეზე შეთანხმდნენ.",
+            "დაე, შენი დღეები იყოს ვარდისფერივით ნაზი, ლურჯივით ღრმა და მწვანესავით ცოცხალი.",
+          ],
+        },
+      };
+      const MONTHS = [
+        "იანვარი",
+        "თებერვალი",
+        "მარტი",
+        "აპრილი",
+        "მაისი",
+        "ივნისი",
+        "ივლისი",
+        "აგვისტო",
+        "სექტემბერი",
+        "ოქტომბერი",
+        "ნოემბერი",
+        "დეკემბერი",
+      ];
+
+      function initChristening() {
+        const form = $("#blessForm"),
+          box = $("#blessing"),
+          body = $("#blessBody"),
+          dust = $("#dust"),
+          hint = $("#scratchHint");
+        const download = $("#download"),
+          revealBtn = $("#revealAll");
+        const g = dust.getContext("2d");
+        const COLS = 24,
+          ROWS = 16;
+        let cleared = new Set(),
+          covered = false,
+          drawing = false,
+          lastPt = null,
+          result = null,
+          lastSound = 0,
+          paintedW = 0,
+          fadeTimer;
+
+        function paintDust() {
+          const r = dust.getBoundingClientRect(),
+            dpr = Math.min(devicePixelRatio || 1, 2);
+          const w = r.width,
+            h = r.height;
+          paintedW = w;
+          dust.width = w * dpr;
+          dust.height = h * dpr;
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          g.globalCompositeOperation = "source-over";
+          const grad = g.createLinearGradient(0, 0, w, h);
+          [
+            [0, "gold"],
+            [0.3, "gold-hi"],
+            [0.55, "gold"],
+            [0.75, "gold-hi"],
+            [1, "gold-deep"],
+          ].forEach(([s, c]) => grad.addColorStop(s, C[c]));
+          g.fillStyle = grad;
+          g.fillRect(0, 0, w, h);
+          g.lineCap = "round";
+          for (let i = 0; i < 46; i++) {
+            // swirls
+            g.strokeStyle = pick([C["gold-hi"], C.white, C["gold-deep"]]);
+            g.globalAlpha = rand(0.2, 0.55);
+            g.lineWidth = rand(1, 3);
+            const a = rand(0, 6.3);
+            g.beginPath();
+            g.arc(rand(0, w), rand(0, h), rand(10, 55), a, a + rand(1.5, 4));
+            g.stroke();
+          }
+          for (let i = 0; i < (w * h) / 160; i++) {
+            // grains
+            g.fillStyle = pick([C.white, C["gold-hi"], C["gold-deep"]]);
+            g.globalAlpha = rand(0.3, 0.9);
+            g.fillRect(rand(0, w), rand(0, h), rand(0.8, 2.6), rand(0.8, 2.6));
+          }
+          g.globalAlpha = 1;
+          g.fillStyle = C.ink;
+          g.textAlign = "center";
+          g.font = `700 ${Math.max(15, Math.min(22, w / 20))}px "Noto Serif Georgian", serif`;
+          g.fillText("გადაწმინდე ოქროს მტვერი", w / 2, h / 2);
+        }
+
+        function wipe(x, y) {
+          const w = dust.clientWidth,
+            h = dust.clientHeight,
+            R = Math.max(28, w / 15);
+          g.globalCompositeOperation = "destination-out";
+          g.lineWidth = R * 2;
+          g.lineCap = "round";
+          g.strokeStyle = g.fillStyle = C.ink;
+          const from = lastPt || { x, y };
+          g.beginPath();
+          g.arc(x, y, R, 0, 7);
+          g.fill();
+          g.beginPath();
+          g.moveTo(from.x, from.y);
+          g.lineTo(x, y);
+          g.stroke();
+          // track coverage on a coarse grid along the whole stroke
+          const steps =
+            Math.ceil(Math.hypot(x - from.x, y - from.y) / (R / 2)) || 1;
+          for (let s = 0; s <= steps; s++) {
+            const sx = from.x + ((x - from.x) * s) / steps,
+              sy = from.y + ((y - from.y) * s) / steps;
+            for (let c = 0; c < COLS; c++)
+              for (let r = 0; r < ROWS; r++)
+                if (
+                  Math.hypot(
+                    ((c + 0.5) * w) / COLS - sx,
+                    ((r + 0.5) * h) / ROWS - sy,
+                  ) <= R
+                )
+                  cleared.add(c + r * COLS);
+          }
+          lastPt = { x, y };
+          if (cleared.size / (COLS * ROWS) >= 0.6) reveal();
+        }
+
+        function reveal() {
+          if (!covered) return;
+          covered = false;
+          drawing = false;
+          dust.style.opacity = "0";
+          dust.style.pointerEvents = "none";
+          fadeTimer = setTimeout(() => (dust.hidden = true), 750);
+          body.removeAttribute("aria-hidden");
+          revealBtn.hidden = true;
+          download.hidden = false;
+          hint.textContent = "კურთხევა გაიხსნა! სიგელი შეგიძლია შეინახო.";
+          const c = FX.center(dust);
+          FX.burst(
+            c.x,
+            c.y,
+            result.colors.map((k) => C[k]).concat(C.gold),
+            90,
+            9,
+          );
+          Sound.harp();
+        }
+
+        const point = (e) => {
+          const r = dust.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        };
+        function stroke(e) {
+          if (!covered) return;
+          const p = point(e);
+          wipe(p.x, p.y);
+          FX.sparkle(e.clientX, e.clientY, C.gold, 2.5);
+          FX.sparkle(e.clientX, e.clientY, null, 2);
+          if (performance.now() - lastSound > 130) {
+            lastSound = performance.now();
+            Sound.chime();
+          }
+        }
+        dust.addEventListener("pointerdown", (e) => {
+          drawing = true;
+          lastPt = null;
+          try {
+            dust.setPointerCapture(e.pointerId);
+          } catch {}
+          stroke(e);
+        });
+        // with a mouse the wand wipes on hover; with touch, while the finger is down
+        dust.addEventListener("pointermove", (e) => {
+          if (drawing || e.pointerType === "mouse") stroke(e);
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach((t) =>
+          dust.addEventListener(t, () => {
+            drawing = false;
+            lastPt = null;
+          }),
+        );
+        addEventListener("resize", () => {
+          if (
+            covered &&
+            Math.abs(dust.getBoundingClientRect().width - paintedW) > 2
+          ) {
+            cleared = new Set();
+            paintDust();
+          }
+        });
+        revealBtn.addEventListener("click", () => {
+          reveal();
+          body.focus({ preventScroll: true });
+        });
+
+        $("#name").addEventListener(
+          "input",
+          () => ($("#nameError").textContent = ""),
+        );
+        form.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const name = $("#name").value.trim();
+          if (!name) {
+            $("#nameError").textContent =
+              "ჯერ სახელი გვითხარი: უსახელოს ფერიები ვერ დალოცავენ.";
+            $("#name").focus();
+            return;
+          }
+          const key = new FormData(form).get("fairy"),
+            f = FAIRIES[key],
+            d = new Date();
+          result = {
+            name,
+            fairy: key,
+            fairyName: f.name,
+            colors: f.colors,
+            text: pick(f.texts),
+            date: `${d.getDate()} ${MONTHS[d.getMonth()]}, ${d.getFullYear()}`,
+          };
+          $("#blessName").textContent = name;
+          $("#blessText").textContent = result.text;
+          $("#blessFrom").textContent =
+            `ნათლია ფერია: ${f.name}. ${result.date}`;
+          try {
+            await document.fonts.load(
+              '700 20px "Noto Serif Georgian"',
+              "გადაწმინდე",
+            );
+          } catch {}
+          clearTimeout(fadeTimer);
+          box.hidden = false;
+          dust.hidden = false;
+          dust.style.pointerEvents = "";
+          dust.style.transition = "none";
+          dust.style.opacity = "1";
+          body.setAttribute("aria-hidden", "true");
+          covered = true;
+          cleared = new Set();
+          lastPt = null;
+          revealBtn.hidden = false;
+          download.hidden = true;
+          hint.textContent = "გადაუსვი ჯოხი ან თითი, რომ კურთხევა გამოჩნდეს.";
+          paintDust();
+          void dust.offsetWidth;
+          dust.style.transition = "";
+          box.scrollIntoView({
+            behavior: reduceMQ.matches ? "auto" : "smooth",
+            block: "center",
+          });
+        });
+
+        // golden twinkles swirl over the covered card
+        setInterval(() => {
+          if (!covered || document.hidden) return;
+          const r = dust.getBoundingClientRect();
+          FX.sparkle(
+            rand(r.left, r.right),
+            rand(r.top, r.bottom),
+            C.white,
+            0.6,
+            rand(3, 6),
+          );
+        }, 160);
+
+        download.addEventListener("click", () => downloadCertificate(result));
+      }
+
+      /* Certificate is drawn from scratch (no images), so the canvas is never tainted */
+      async function drawCertificate(res) {
+        const W = 1200,
+          H = 850;
+        const cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        const g = cv.getContext("2d");
+        const serif = '"Noto Serif Georgian", serif',
+          logo = '"Cinzel Decorative", "Playfair Display", serif';
+        try {
+          await Promise.all([
+            document.fonts.load(`700 40px ${serif}`, res.name + res.text),
+            document.fonts.load(`400 24px ${serif}`, res.text + res.date),
+            document.fonts.load(`900 60px ${logo}`, "Merrylouna"),
+          ]);
+        } catch {
+          /* system fonts will do */
+        }
+
+        const bg = g.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 760);
+        bg.addColorStop(0, C.paper);
+        bg.addColorStop(0.65, C.parchment);
+        bg.addColorStop(1, C["parchment-deep"]);
+        g.fillStyle = bg;
+        g.fillRect(0, 0, W, H);
+        for (let i = 0; i < 5000; i++) {
+          g.globalAlpha = rand(0.03, 0.12);
+          g.fillStyle = C["gold-deep"];
+          g.fillRect(rand(0, W), rand(0, H), rand(1, 2.5), rand(1, 2.5));
+        }
+        g.globalAlpha = 1;
+
+        const rect = (inset, width) => {
+          g.lineWidth = width;
+          g.strokeStyle = C.gold;
+          g.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+        };
+        rect(28, 8);
+        rect(42, 2);
+        rect(56, 4);
+        rect(64, 1.5);
+
+        // floral corner flourishes
+        const flower = (x, y, r, color) => {
+          g.fillStyle = color;
+          g.strokeStyle = C["gold-deep"];
+          g.lineWidth = 1.2;
+          for (let i = 0; i < 5; i++) {
+            const a = (i * Math.PI * 2) / 5;
+            g.beginPath();
+            g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.72, 0, 7);
+            g.fill();
+            g.stroke();
+          }
+          g.fillStyle = C["gold-hi"];
+          g.beginPath();
+          g.arc(x, y, r * 0.6, 0, 7);
+          g.fill();
+          g.stroke();
+        };
+        [
+          [0, 0, 1, 1],
+          [W, 0, -1, 1],
+          [0, H, 1, -1],
+          [W, H, -1, -1],
+        ].forEach(([x, y, sx, sy]) => {
+          g.save();
+          g.translate(x, y);
+          g.scale(sx, sy);
+          g.strokeStyle = C["fauna-deep"];
+          g.lineWidth = 3;
+          g.beginPath();
+          g.moveTo(80, 270);
+          g.bezierCurveTo(125, 190, 55, 130, 100, 100);
+          g.bezierCurveTo(130, 55, 190, 125, 270, 80);
+          g.stroke();
+          g.fillStyle = C.fauna;
+          [
+            [92, 205, -0.6],
+            [84, 165, 0.7],
+            [205, 92, -0.9],
+            [165, 84, 0.9],
+            [235, 93, 0.4],
+            [93, 235, 1.2],
+          ].forEach(([lx, ly, a]) => {
+            g.beginPath();
+            g.ellipse(lx, ly, 16, 7, a, 0, 7);
+            g.fill();
+          });
+          flower(108, 108, 20, C.flora);
+          flower(182, 100, 11, C.merry);
+          flower(100, 182, 11, C.merry);
+          g.restore();
+        });
+
+        g.textAlign = "center";
+        g.textBaseline = "alphabetic";
+        const gold = g.createLinearGradient(0, 90, 0, 170);
+        gold.addColorStop(0, C["gold-deep"]);
+        gold.addColorStop(0.5, C.gold);
+        gold.addColorStop(1, C["gold-deep"]);
+        g.font = `900 66px ${logo}`;
+        g.fillStyle = gold;
+        g.fillText("Merrylouna", W / 2, 155);
+        g.fillStyle = C.ink;
+        g.font = `700 36px ${serif}`;
+        g.fillText("კურთხევის სიგელი", W / 2, 224);
+        g.fillStyle = C["ink-soft"];
+        g.font = `400 22px ${serif}`;
+        g.fillText("ეს სიგელი გადაეცა", W / 2, 278);
+
+        let size = 58;
+        do {
+          g.font = `700 ${size}px ${serif}`;
+          size -= 2;
+        } while (g.measureText(res.name).width > 760 && size > 20);
+        g.fillStyle =
+          C[res.fairy === "all" ? "gold-deep" : res.fairy + "-deep"];
+        g.fillText(res.name, W / 2, 350);
+        g.strokeStyle = C.gold;
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(330, 374);
+        g.lineTo(870, 374);
+        g.stroke();
+        flower(W / 2, 374, 7, C[res.colors[0]]);
+
+        // wrapped blessing
+        g.fillStyle = C.ink;
+        g.font = `400 26px ${serif}`;
+        const lines = [];
+        let line = "";
+        res.text.split(" ").forEach((word) => {
+          const test = line ? line + " " + word : word;
+          if (g.measureText(test).width > 780 && line) {
+            lines.push(line);
+            line = word;
+          } else line = test;
+        });
+        lines.push(line);
+        lines.forEach((l, i) => g.fillText(l, W / 2, 436 + i * 46));
+
+        g.textAlign = "left";
+        g.fillStyle = C["ink-soft"];
+        g.font = `400 20px ${serif}`;
+        g.fillText("ნათლია ფერია", 190, 665);
+        g.fillText("თარიღი", 190, 725);
+        g.fillStyle = C.ink;
+        g.font = `700 26px ${serif}`;
+        g.fillText(res.fairyName, 190, 697);
+        g.fillText(res.date, 190, 757);
+
+        // embossed wax seal with ribbon tails
+        const cx = 930,
+          cy = 695;
+        g.fillStyle = C.gold;
+        [-1, 1].forEach((s) => {
+          g.beginPath();
+          g.moveTo(cx + s * 12, cy);
+          g.lineTo(cx + s * 70, cy + 92);
+          g.lineTo(cx + s * 40, cy + 82);
+          g.lineTo(cx + s * 26, cy + 106);
+          g.lineTo(cx - s * 14, cy + 20);
+          g.fill();
+        });
+        g.beginPath();
+        for (let i = 0; i <= 36; i++) {
+          const a = (i / 36) * Math.PI * 2,
+            r = 76 + Math.sin(a * 7) * 5 + Math.sin(a * 3) * 3;
+          g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        const wax = g.createRadialGradient(cx - 25, cy - 30, 8, cx, cy, 85);
+        wax.addColorStop(0, C["wax-hi"]);
+        wax.addColorStop(1, C.wax);
+        g.fillStyle = wax;
+        g.fill();
+        [
+          [58, 4],
+          [50, 1.5],
+        ].forEach(([r, w]) => {
+          g.strokeStyle = C["gold-hi"];
+          g.lineWidth = w;
+          g.beginPath();
+          g.arc(cx, cy, r, 0, 7);
+          g.stroke();
+        });
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.font = `900 54px ${logo}`;
+        g.fillStyle = C.wax;
+        g.fillText("M", cx + 2, cy + 6);
+        g.fillStyle = C["gold-hi"];
+        g.fillText("M", cx, cy + 3);
+        return cv;
+      }
+
+      async function downloadCertificate(res) {
+        const cv = await drawCertificate(res);
+        const a = document.createElement("a");
+        a.href = cv.toDataURL("image/png");
+        a.download = `merrylouna-${res.name.replace(/[^\p{L}\p{N}]+/gu, "-")}.png`;
+        document.body.append(a);
+        a.click();
+        a.remove();
+      }
+
+      /* =====================================================================
+   NAVIGATION RIBBONS
+   ===================================================================== */
+      function initRibbons() {
+        const bar = $("#ribbons"),
+          links = $$("a", bar);
+        new IntersectionObserver(
+          ([e]) => bar.classList.toggle("show", !e.isIntersecting),
+          { threshold: 0.15 },
+        ).observe($(".hero"));
+        const io = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (e.isIntersecting)
+                links.forEach((a) =>
+                  a.setAttribute("aria-current", a.hash === "#" + e.target.id),
+                );
+            }),
+          { rootMargin: "-45% 0px -50% 0px" },
+        );
+        $$("main section").forEach((s) => io.observe(s));
+      }
+
+      /* ===== BOOT ===== */
+      refreshTheme();
+      FX.start();
+      initPointer();
+      Cake.init();
+      initDresses();
+      initChristening();
+      initRibbons();
+    </script>
+  </body>
+</html>
